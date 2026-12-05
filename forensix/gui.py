@@ -51,7 +51,7 @@ class App(tk.Tk):
             tree = ttk.Treeview(frame, columns=cols, show="headings")
             for c in cols:
                 tree.heading(c, text=c)
-                tree.column(c, width=260 if c in ("Path", "Value", "Note", "SHA-256", "Method") else 120, anchor="w")
+                tree.column(c, width=260 if c in ("Path", "Value", "Note", "SHA-256", "Method", "Meaning") else 120, anchor="w")
             scroll = ttk.Scrollbar(frame, command=tree.yview)
             tree.configure(yscrollcommand=scroll.set)
             tree.tag_configure("deleted", foreground="#b00020")

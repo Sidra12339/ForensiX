@@ -77,9 +77,24 @@ def _from_csv(path):
                     yield found
 
 
+def _when(event):
+    """Sort key: compare real times, not text ("10:00" is later than "1:30")."""
+    text = event["time"].replace(" UTC", "")
+    for layout in ("%m/%d/%Y %I:%M:%S %p", "%Y-%m-%d %H:%M:%S", "%Y/%m/%d %H:%M:%S"):
+        try:
+            return 0, datetime.datetime.strptime(text, layout), ""
+        except ValueError:
+            pass
+    return 1, datetime.datetime.min, text  # unknown layout: fall back to text order
+
+
 def parse(path):
     reader = _from_csv if path.lower().endswith(".csv") else _from_xml
-    return sorted(reader(path), key=lambda e: e["time"])
+    events = list(reader(path))
+    # Event Viewer exports newest first; reverse so same-second records keep their real order
+    if events and _when(events[0]) > _when(events[-1]):
+        events.reverse()
+    return sorted(events, key=_when)
 
 
 def key_events(events):
