@@ -30,6 +30,12 @@ class UsbLog(unittest.TestCase):
         self.assertEqual([e["id"] for e in usblog.key_events(events)], [2003, 2102])
         self.assertEqual(events[2]["meaning"], "surprise removal")
 
+    def test_time_order(self):
+        rows = [f'Information,1/1/2026 {t},DF,2003,Load,"Load drivers for device {DEV}."\n'
+                for t in ("1:00:00 PM", "10:00:00 AM", "9:00:00 AM")]
+        events = self.read("Level,Date and Time,Source,Event ID,Task Category\n" + "".join(rows), ".csv")
+        self.assertEqual([e["time"][9:] for e in events], ["9:00:00 AM", "10:00:00 AM", "1:00:00 PM"])
+
     def test_xml(self):
         events = self.read(XML, ".xml")
         self.assertEqual((events[0]["vendor"], events[0]["product"]), ("TESTCO", "TEST_DRIVE"))
